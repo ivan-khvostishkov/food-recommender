@@ -598,43 +598,73 @@ function getImportedEntries(data) {
     ];
 }
 
-// Merge an export: existing products and their shopping list status are kept,
-// new products are added as custom items together with their shopping list status
+// Merge an export: existing products are kept (custom ones without tags get the imported tags),
+// new products are added as custom items, the shopping list is merged
 function importData(data) {
     const asArray = value => Array.isArray(value) ? value : [];
-    const importedShopping = migrateItemNames(asArray(data.shoppingList));
-    const importedCollected = migrateItemNames(asArray(data.collectedItems));
-    let added = 0;
+    const stats = {added: 0, updated: 0, unchanged: 0, basketAdded: 0, basketKept: 0, basketSkipped: 0, basketRemoved: 0};
 
     getImportedEntries(data).forEach(entry => {
         const [rawName, ...tags] = entry.split(' #');
         const name = renamedItems[rawName.trim()] || rawName.trim();
-        if (!name || food.includes(name)) return;
+        if (!name) return;
 
-        food.push(name);
-        added++;
-        if (!foodTags[name] && tags.length > 0) customTags[name] = tags;
-        if (importedShopping.includes(name) && !shoppingList.includes(name)) shoppingList.push(name);
-        if (importedCollected.includes(name) && !collectedItems.includes(name)) collectedItems.push(name);
+        if (!food.includes(name)) {
+            food.push(name);
+            stats.added++;
+            if (!foodTags[name] && tags.length > 0) customTags[name] = tags;
+        } else if (!foodTags[name] && !customTags[name] && tags.length > 0) {
+            customTags[name] = tags;
+            stats.updated++;
+        } else {
+            stats.unchanged++;
+        }
     });
 
     // Shopping list entries for deleted products are dropped
+    const basketBefore = shoppingList.length;
     shoppingList = shoppingList.filter(item => food.includes(item));
+    stats.basketRemoved = basketBefore - shoppingList.length;
+
+    // Imported shopping list items are added with their collected state; items already listed stay as they are
+    const importedCollected = migrateItemNames(asArray(data.collectedItems));
+    migrateItemNames(asArray(data.shoppingList)).forEach(item => {
+        if (!food.includes(item)) {
+            stats.basketSkipped++;
+        } else if (shoppingList.includes(item)) {
+            stats.basketKept++;
+        } else {
+            shoppingList.push(item);
+            if (importedCollected.includes(item) && !collectedItems.includes(item)) collectedItems.push(item);
+            stats.basketAdded++;
+        }
+    });
     collectedItems = collectedItems.filter(item => shoppingList.includes(item));
 
     saveFoodListToLocalStore();
     saveShoppingListToLocalStore();
-    return added;
+    return stats;
+}
+
+function formatImportSummary(stats) {
+    const lines = [
+        'Import complete',
+        `Products: ${stats.added} new, ${stats.updated} updated, ${stats.unchanged} unchanged`,
+        `Shopping list: ${stats.basketAdded} added, ${stats.basketKept} already there`
+    ];
+    if (stats.basketSkipped > 0) lines.push(`${stats.basketSkipped} shopping list items skipped: product deleted on this device`);
+    if (stats.basketRemoved > 0) lines.push(`${stats.basketRemoved} shopping list items removed: product no longer in the list`);
+    return lines.join('\n');
 }
 
 function handleImportResponse(confirmed) {
     hideDialog('importDialog');
 
     if (confirmed && pendingImport) {
-        const added = importData(pendingImport);
+        const stats = importData(pendingImport);
         updateUI();
         showScreen('mainScreen');
-        alert(added === 1 ? 'Imported 1 new product' : `Imported ${added} new products`);
+        alert(formatImportSummary(stats));
     }
 
     pendingImport = null;
