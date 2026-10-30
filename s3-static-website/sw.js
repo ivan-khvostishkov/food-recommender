@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-recommender-v2.2.3';
+const CACHE_NAME = 'food-recommender-v2.3.0';
 const urlsToCache = [
   '/',
   '/index.html',

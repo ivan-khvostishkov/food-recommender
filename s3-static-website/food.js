@@ -2,10 +2,18 @@
  * Copyright (c) 2013-2025 NoSocial.Net & Ivan Khvostishkov. Co-authored with Amazon Q
  */
 
-let food = FoodDatabase.getFoodList();
-const foodTags = FoodDatabase.getTagMap();
+// Experimental custom lists: "/?cleaning" opens a separate, initially empty list named "cleaning"
+// with its own storage; without a query string the default food list is used
+const listName = decodeURIComponent(location.search.substring(1).split(/[&=]/)[0])
+    .trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+const isCustomList = listName !== '';
+const baseEntries = isCustomList ? [] : FoodDatabase.getEntries();
+const baseFood = baseEntries.map(entry => entry.split(' #')[0]);
+
+let food = [...baseFood];
+const foodTags = isCustomList ? {} : FoodDatabase.getTagMap();
 const foodGroups = FoodDatabase.getFoodGroups();
-const renamedItems = FoodDatabase.getRenamedItems();
+const renamedItems = isCustomList ? {} : FoodDatabase.getRenamedItems();
 let customTags = {};
 
 const DAYS_TO_FORGET = 30;
@@ -22,8 +30,19 @@ let cardElement = null;
 let hasDragged = false;
 let textSelected = false;
 
+// Storage key of the current list; the default list keeps the unprefixed keys
+const LIST_KEY_PREFIX = 'list:';
+function storageKey(key) {
+    return isCustomList ? `${LIST_KEY_PREFIX}${listName}:${key}` : key;
+}
+
+function isCurrentListKey(key) {
+    return isCustomList ? key.startsWith(`${LIST_KEY_PREFIX}${listName}:`) : !key.startsWith(LIST_KEY_PREFIX);
+}
+
 // Initialize app
 function initApp() {
+    if (isCustomList) document.title = `${listName} - ${document.title}`;
     loadFromLocalStorage();
     setupSwipeGestures();
     rotate();
@@ -188,6 +207,11 @@ function rotate() {
     saveForgetListToLocalStore();
 
     const recommendation = pickRecommendation();
+    if (food.length === 0) {
+        currentItem = null;
+        document.getElementById('foodItem').innerHTML = "The list is empty.<br>Add items in search.";
+        return;
+    }
     if (!recommendation) {
         document.getElementById('foodItem').innerHTML = "All items forgotten!<br>Wait until tomorrow.";
         return;
@@ -228,7 +252,7 @@ function pickRecommendation() {
 }
 
 function handleReject() {
-    const dontAsk = localStorage.getItem('dontAskForget') === 'true';
+    const dontAsk = localStorage.getItem(storageKey('dontAskForget')) === 'true';
 
     if (dontAsk) {
         proceedWithForget();
@@ -239,7 +263,7 @@ function handleReject() {
 }
 
 function handleAccept() {
-    const dontAsk = localStorage.getItem('dontAskAdd') === 'true';
+    const dontAsk = localStorage.getItem(storageKey('dontAskAdd')) === 'true';
 
     if (dontAsk) {
         proceedWithAdd();
@@ -254,7 +278,7 @@ function handleForgetResponse(confirmed) {
 
     if (confirmed) {
         if (document.getElementById('dontAskForget').checked) {
-            localStorage.setItem('dontAskForget', 'true');
+            localStorage.setItem(storageKey('dontAskForget'), 'true');
         }
         proceedWithForget();
     } else {
@@ -272,7 +296,7 @@ function handleAddResponse(confirmed) {
 
     if (confirmed) {
         if (document.getElementById('dontAskAdd').checked) {
-            localStorage.setItem('dontAskAdd', 'true');
+            localStorage.setItem(storageKey('dontAskAdd'), 'true');
         }
         proceedWithAdd();
     } else {
@@ -295,7 +319,7 @@ function proceedWithForget() {
 }
 
 function proceedWithAdd() {
-    if (!shoppingList.includes(currentItem)) {
+    if (currentItem && !shoppingList.includes(currentItem)) {
         shoppingList.push(currentItem);
         saveShoppingListToLocalStore();
         updateUI();
@@ -371,7 +395,7 @@ function displaySearchItems(items) {
 
     items.forEach((item, index) => {
         const row = document.createElement('div');
-        row.className = isHousehold(item) ? 'item-row household' : 'item-row';
+        row.className = 'item-row';
         const formattedItem = formatListItem(item);
         const tagChips = getItemTags(item)
             .map(tag => `<span class="tag-chip" onclick="searchTag('${tag}')">#${tag}</span>`)
@@ -394,11 +418,6 @@ function displaySearchItems(items) {
 
 function getItemTags(item) {
     return foodTags[item] || customTags[item] || [];
-}
-
-// Non-food products (#hygiene): shown in a different color, without food links, never recommended
-function isHousehold(item) {
-    return getItemTags(item).includes('hygiene');
 }
 
 function searchTag(tag) {
@@ -468,7 +487,7 @@ function loadShoppingList() {
         shoppingListEl.innerHTML = '';
         shoppingList.forEach((item, index) => {
             const row = document.createElement('div');
-            row.className = isHousehold(item) ? 'item-row household' : 'item-row';
+            row.className = 'item-row';
             const isCollected = collectedItems.includes(item);
             const formattedItem = formatListItem(item);
             row.innerHTML = `
@@ -518,7 +537,8 @@ function handleResetResponse(confirmed) {
     hideDialog('resetDialog');
 
     if (confirmed) {
-        localStorage.clear();
+        // Only the current list is reset, other lists stay
+        Object.keys(localStorage).filter(isCurrentListKey).forEach(key => localStorage.removeItem(key));
         forgetList = new ForgetList();
         shoppingList = [];
         location.reload();
@@ -533,22 +553,23 @@ function exportData() {
     const data = {
         app: EXPORT_APP_ID,
         formatVersion: 2,
+        ...(isCustomList && {list: listName}),
         exportedAt: new Date().toISOString(),
         // Full current product list, standard and custom, as "Name #tag #tag"
         foodList: food.map(formatEntry),
-        customAdditions: JSON.parse(localStorage.getItem('customAdditions') || '[]'),
-        customDeletions: JSON.parse(localStorage.getItem('customDeletions') || '[]'),
+        customAdditions: JSON.parse(localStorage.getItem(storageKey('customAdditions')) || '[]'),
+        customDeletions: JSON.parse(localStorage.getItem(storageKey('customDeletions')) || '[]'),
         customTags: customTags,
         shoppingList: shoppingList,
         collectedItems: collectedItems,
         forgetList: forgetList ? forgetList.items : [],
-        dontAskForget: localStorage.getItem('dontAskForget') === 'true',
-        dontAskAdd: localStorage.getItem('dontAskAdd') === 'true'
+        dontAskForget: localStorage.getItem(storageKey('dontAskForget')) === 'true',
+        dontAskAdd: localStorage.getItem(storageKey('dontAskAdd')) === 'true'
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `food-recommender-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `food-recommender-${isCustomList ? listName + '-' : ''}${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -593,7 +614,7 @@ function getImportedEntries(data) {
     const deletions = migrateItemNames(asArray(data.customDeletions));
     const tags = data.customTags || {};
     return [
-        ...FoodDatabase.getEntries().filter(entry => !deletions.includes(entry.split(' #')[0])),
+        ...baseEntries.filter(entry => !deletions.includes(entry.split(' #')[0])),
         ...asArray(data.customAdditions).map(item => [item, ...asArray(tags[item]).map(tag => '#' + tag)].join(' '))
     ];
 }
@@ -706,7 +727,7 @@ function loadFromLocalStorage() {
 }
 
 function loadShoppingListFromLocalStore() {
-    const stored = localStorage.getItem('shoppingList');
+    const stored = localStorage.getItem(storageKey('shoppingList'));
     if (stored) {
         try {
             shoppingList = migrateItemNames(JSON.parse(stored));
@@ -714,7 +735,7 @@ function loadShoppingListFromLocalStore() {
             shoppingList = [];
         }
     }
-    const collectedStored = localStorage.getItem('collectedItems');
+    const collectedStored = localStorage.getItem(storageKey('collectedItems'));
     if (collectedStored) {
         try {
             collectedItems = migrateItemNames(JSON.parse(collectedStored));
@@ -725,28 +746,26 @@ function loadShoppingListFromLocalStore() {
 }
 
 function saveShoppingListToLocalStore() {
-    localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
-    localStorage.setItem('collectedItems', JSON.stringify(collectedItems));
+    localStorage.setItem(storageKey('shoppingList'), JSON.stringify(shoppingList));
+    localStorage.setItem(storageKey('collectedItems'), JSON.stringify(collectedItems));
 }
 
 function loadFoodListFromLocalStore() {
-    const baseFood = FoodDatabase.getFoodList();
-    const additions = migrateItemNames(JSON.parse(localStorage.getItem('customAdditions') || '[]'));
-    const deletions = migrateItemNames(JSON.parse(localStorage.getItem('customDeletions') || '[]'));
-    customTags = JSON.parse(localStorage.getItem('customTags') || '{}');
+    const additions = migrateItemNames(JSON.parse(localStorage.getItem(storageKey('customAdditions')) || '[]'));
+    const deletions = migrateItemNames(JSON.parse(localStorage.getItem(storageKey('customDeletions')) || '[]'));
+    customTags = JSON.parse(localStorage.getItem(storageKey('customTags')) || '{}');
 
     food = [...baseFood, ...additions.filter(item => !baseFood.includes(item))]
         .filter(item => !deletions.includes(item));
 }
 
 function saveFoodListToLocalStore() {
-    const baseFood = FoodDatabase.getFoodList();
     const additions = food.filter(item => !baseFood.includes(item));
     const deletions = baseFood.filter(item => !food.includes(item));
     
-    localStorage.setItem('customAdditions', JSON.stringify(additions));
-    localStorage.setItem('customDeletions', JSON.stringify(deletions));
-    localStorage.setItem('customTags', JSON.stringify(customTags));
+    localStorage.setItem(storageKey('customAdditions'), JSON.stringify(additions));
+    localStorage.setItem(storageKey('customDeletions'), JSON.stringify(deletions));
+    localStorage.setItem(storageKey('customTags'), JSON.stringify(customTags));
 }
 
 // Map renamed or merged items to their current names, dropping duplicates
@@ -756,7 +775,7 @@ function migrateItemNames(items) {
 
 // Keep your existing ForgetList class and related functions
 function loadForgetListFromLocalStore() {
-    let forgetListString = localStorage.getItem('forgetList');
+    let forgetListString = localStorage.getItem(storageKey('forgetList'));
     if (forgetList == null) {
         forgetList = new ForgetList();
     }
@@ -767,7 +786,7 @@ function loadForgetListFromLocalStore() {
 }
 
 function saveForgetListToLocalStore() {
-    localStorage.setItem('forgetList', forgetList.toJSONString());
+    localStorage.setItem(storageKey('forgetList'), forgetList.toJSONString());
 }
 
 function hasSomethingToRotate() {
@@ -817,7 +836,8 @@ function siteLink(site, item, className) {
 // Format items in lists: "(cheese)" links to cheese.com, "(try in ...)" to the seasons guide,
 // other items get an info icon linking to their reference website
 function formatListItem(item) {
-    if (isHousehold(item)) return item;
+    // Custom lists may hold anything, not only food: no food links
+    if (isCustomList) return item;
     const {name, details} = splitItemName(item);
     if (details === 'cheese') {
         return `${name} (${siteLink(INFO_SITES.cheese, item, 'info-link')}cheese</a>)`;
@@ -830,7 +850,7 @@ function formatListItem(item) {
 
 // Format the main card: details on second line, then links to reference websites
 function formatCardItem(item) {
-    if (isHousehold(item)) return `<span class="household-name">${item}</span>`;
+    if (isCustomList) return item;
     const {name, details} = splitItemName(item);
     const infoSite = getInfoSite(item);
     const links = [infoSite, RECIPES_SITE, NUTRITION_SITE]
