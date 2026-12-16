@@ -47,6 +47,15 @@
 - **Local Storage**: All preferences saved locally
 - **Privacy First**: No data sent to external servers
 
+## Preset Lists
+
+Besides food, two prebuilt lists open from the address bar, each with its own shopping list and storage:
+
+- [food.nosocial.net/?cleaning](https://food.nosocial.net/?cleaning) — **Spotless Shift**: professional cleaning, laundry and hand care
+- [food.nosocial.net/?cooking](https://food.nosocial.net/?cooking) — **Mise en Place**: professional kitchen equipment, including gastronorm containers in every size, depth and material (search `#gn`)
+
+Any other name, e.g. `/?garden`, opens an empty list of your own.
+
 ## How to Use
 
 1. **Swipe or tap** to interact with food recommendations:

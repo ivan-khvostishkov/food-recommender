@@ -9,11 +9,11 @@ const errors = [];
 const check = (condition, message) => { if (!condition) errors.push(message); };
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
 
-const requiredFiles = ['index.html', 'food.js', 'FoodDatabase.js', 'sw.js', 'manifest.json'];
+const requiredFiles = ['index.html', 'food.js', 'FoodDatabase.js', 'PresetLists.js', 'sw.js', 'manifest.json'];
 requiredFiles.forEach(file => check(fs.existsSync(path.join(site, file)), `missing ${file}`));
 if (errors.length === 0) {
     // JavaScript files and inline scripts compile
-    ['food.js', 'FoodDatabase.js', 'sw.js'].forEach(file => {
+    ['food.js', 'FoodDatabase.js', 'PresetLists.js', 'sw.js'].forEach(file => {
         try { new vm.Script(read(file), {filename: file}); } catch (e) { errors.push(`${file}: ${e.message}`); }
     });
     const html = read('index.html');
@@ -40,6 +40,29 @@ if (errors.length === 0) {
         check(dupes.length === 0, `FoodDatabase: duplicate items ${dupes.join(', ')}`);
     } catch (e) {
         errors.push(`FoodDatabase.js: ${e.message}`);
+    }
+}
+
+// Preset lists load, have no duplicate names, and every item belongs to one of their groups
+if (errors.length === 0) {
+    try {
+        const PresetLists = vm.runInNewContext(read('PresetLists.js') + ';PresetLists');
+        check(PresetLists.get('constructor') === null, 'PresetLists: unknown names must give no preset');
+        ['cleaning', 'cooking'].forEach(name => {
+            const preset = PresetLists.get(name);
+            const names = preset.entries.map(entry => entry.split(' #')[0]);
+            check(names.length > 0, `PresetLists ${name}: empty`);
+            const dupes = names.filter((item, i) => names.indexOf(item) !== i);
+            check(dupes.length === 0, `PresetLists ${name}: duplicate items ${dupes.join(', ')}`);
+            const groupTags = preset.groups.flatMap(group => group.tags);
+            const tagMap = PresetLists.getTagMap(preset.entries);
+            const ungrouped = names.filter(item => !tagMap[item].some(tag => groupTags.includes(tag)));
+            check(ungrouped.length === 0, `PresetLists ${name}: items without a group tag ${ungrouped.join(', ')}`);
+            const unsafe = names.filter(item => /[<>"&]/.test(item));
+            check(unsafe.length === 0, `PresetLists ${name}: items with HTML characters ${unsafe.join(', ')}`);
+        });
+    } catch (e) {
+        errors.push(`PresetLists.js: ${e.message}`);
     }
 }
 

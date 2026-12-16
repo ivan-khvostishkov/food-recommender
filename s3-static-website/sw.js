@@ -1,9 +1,10 @@
-const CACHE_NAME = 'food-recommender-v2.3.0';
+const CACHE_NAME = 'food-recommender-v2.4.0';
 const urlsToCache = [
   '/',
   '/index.html',
   '/food.js',
   '/FoodDatabase.js',
+  '/PresetLists.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
 ];
 

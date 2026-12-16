@@ -2,17 +2,19 @@
  * Copyright (c) 2013-2025 NoSocial.Net & Ivan Khvostishkov. Co-authored with Amazon Q
  */
 
-// Experimental custom lists: "/?cleaning" opens a separate, initially empty list named "cleaning"
-// with its own storage; without a query string the default food list is used
+// Experimental custom lists: "/?mylist" opens a separate, initially empty list named "mylist"
+// with its own storage; without a query string the default food list is used.
+// Preset lists ("/?cleaning", "/?cooking") start from their prebuilt items instead.
 const listName = decodeURIComponent(location.search.substring(1).split(/[&=]/)[0])
     .trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
 const isCustomList = listName !== '';
-const baseEntries = isCustomList ? [] : FoodDatabase.getEntries();
+const preset = isCustomList ? PresetLists.get(listName) : null;
+const baseEntries = preset ? preset.entries : isCustomList ? [] : FoodDatabase.getEntries();
 const baseFood = baseEntries.map(entry => entry.split(' #')[0]);
 
 let food = [...baseFood];
-const foodTags = isCustomList ? {} : FoodDatabase.getTagMap();
-const foodGroups = FoodDatabase.getFoodGroups();
+const foodTags = preset ? PresetLists.getTagMap(baseEntries) : isCustomList ? {} : FoodDatabase.getTagMap();
+const foodGroups = preset ? preset.groups : FoodDatabase.getFoodGroups();
 const renamedItems = isCustomList ? {} : FoodDatabase.getRenamedItems();
 let customTags = {};
 
@@ -42,12 +44,21 @@ function isCurrentListKey(key) {
 
 // Initialize app
 function initApp() {
-    if (isCustomList) document.title = `${listName} - ${document.title}`;
+    if (isCustomList) document.title = `${preset ? preset.title : listName} - ${document.title}`;
+    if (preset) showPresetHelp();
     loadFromLocalStorage();
     setupSwipeGestures();
     rotate();
     updateUI();
     loadVersionInfo();
+}
+
+// Help for a preset list: its own tags instead of the food pyramid
+function showPresetHelp() {
+    const tags = preset.groups.flatMap(group => group.tags).map(tag => `#${tag}`);
+    document.getElementById('tagsHelp').textContent =
+        `Search by tag: ${tags.slice(0, -1).join(', ')} or ${tags[tags.length - 1]}`;
+    document.getElementById('recommendationsHelp').textContent = preset.description;
 }
 
 // Setup swipe gestures
