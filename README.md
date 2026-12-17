@@ -52,7 +52,7 @@
 Besides food, two prebuilt lists open from the address bar, each with its own shopping list and storage:
 
 - [food.nosocial.net/?cleaning](https://food.nosocial.net/?cleaning) — **Spotless Shift**: professional cleaning, laundry and hand care
-- [food.nosocial.net/?cooking](https://food.nosocial.net/?cooking) — **Mise en Place**: professional kitchen equipment, with a small gastronorm set that covers every size, height and material (search `#gn`; oven-safe items are GN 2/3 or smaller)
+- [food.nosocial.net/?cooking](https://food.nosocial.net/?cooking) — **Mise en Place**: professional kitchen equipment, with a small dishwasher-safe gastronorm set that covers every common size and height (search `#gn`; oven-safe items are GN 2/3 or smaller)
 
 Any other name, e.g. `/?garden`, opens an empty list of your own.
 

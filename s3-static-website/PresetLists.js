@@ -81,10 +81,12 @@ class PresetLists {
     // A professional kitchen: a representative gastronorm set, cookware, knives and tools
     static cooking() {
         // Gastronorm: a small mixed set rather than every size x depth x material. Together these items
-        // cover the sizes 2/1, 1/1, 2/3, 1/2, 1/3, 1/4, 1/6, 1/9 and 2/4, the heights 2, 3.5, 4, 6.5, 10, 15
-        // and 20 cm, and every catalog material. Names follow the catalog's product terms. "oven safe" only
-        // where the catalog marks the product oven safe or it is a baking sheet; anything else is
-        // "not oven safe". Oven-safe items are at most GN 2/3 (35.4 x 32.5 cm), to fit a home oven.
+        // cover the sizes 2/1, 1/1, 2/3, 1/2, 1/3, 1/4, 1/6 and 1/9 and the heights 2, 3.5, 4, 6.5, 10, 15
+        // and 20 cm. Names follow the catalog's product terms. "oven safe" only where the catalog marks the
+        // product oven safe or it is a baking sheet; anything else is "not oven safe". Oven-safe items are
+        // at most GN 2/3 (35.4 x 32.5 cm), to fit a home oven. Every item is marked dishwasher suitable in
+        // the catalog; aluminium is left out as it darkens in the dishwasher, and melamine, IML
+        // polypropylene, drainer plates and grids of steel and adaptor bars are not dishwasher suitable.
         const gastronorm = [
             'Container GN 2/3 h 6.5 cm, stainless steel, oven safe #gnoven',
             'Container GN 1/9 h 6.5 cm, stainless steel, oven safe #gnoven',
@@ -95,29 +97,24 @@ class PresetLists {
             'Container GN 1/4 h 2 cm, porcelain, oven safe #gnoven',
             'Container GN 1/2 h 6.5 cm, induction porcelain, oven safe #gnoven',
             'Baking sheet GN 2/3 h 4 cm, stainless steel, oven safe #gnoven',
-            'Baking sheet GN 1/2 h 2 cm, aluminium, oven safe #gnoven',
-            'Baking sheet GN 2/3 h 6.5 cm, non-stick aluminium, oven safe #gnoven',
+            'Baking sheet GN 1/2 h 2 cm, stainless steel, oven safe #gnoven',
             'Lid GN 2/3, stainless steel, oven safe #gnoven',
             'Lid with notched edge for handles GN 1/6, stainless steel, oven safe #gnoven',
 
             'Container GN 2/1 h 20 cm, Tritan, not oven safe #gnstorage',
             'Container GN 1/1 h 3.5 cm, polypropylene, not oven safe #gnstorage',
             'Container GN 1/6 h 15 cm, polycarbonate, not oven safe #gnstorage',
-            'Container GN 1/9 h 10 cm, IML polypropylene, not oven safe #gnstorage',
-            'Container GN 2/4 h 10 cm, melamine, not oven safe #gnstorage',
+            'Container GN 1/9 h 10 cm, polycarbonate, not oven safe #gnstorage',
             'Lid GN 2/1, Tritan, not oven safe #gnstorage',
             'Lid with seal GN 1/1, stainless steel, not oven safe #gnstorage',
             'Lid hermetic GN 1/3, Tritan, not oven safe #gnstorage',
             'Lid GN 1/6, polypropylene, not oven safe #gnstorage',
-            'Drainer plate GN 1/2, stainless steel, not oven safe #gnstorage',
-            'Wire grid with edge GN 2/1, stainless steel, not oven safe #gnstorage',
-            'Adaptor bar for GN 1/1, stainless steel, not oven safe #gnstorage',
-            'Markers for IML polypropylene GN containers #gnstorage'
+            'Drainer plate GN 1/2, polypropylene, not oven safe #gnstorage'
         ];
 
         return {
             title: 'Mise en Place',
-            description: 'Mise en Place: a professional kitchen, from a representative gastronorm set to knives, pans and pastry tools',
+            description: 'Mise en Place: a professional kitchen, from a representative, dishwasher-safe gastronorm set to knives, pans and pastry tools',
             groups: [
                 {name: 'Knives', tags: ['knives'], weight: 2},
                 {name: 'Preparation', tags: ['prep'], weight: 3},
