@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-recommender-v2.5.0';
+const CACHE_NAME = 'food-recommender-v2.5.1';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -44,6 +44,23 @@ self.addEventListener('fetch', event => {
       caches.match('/index.html')
         .then(response => response || fetch('/index.html'))
         .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
+
+  // The manifest (name, colours, icons) always comes from the network when online, so installing
+  // the app never picks up a stale copy; the cached one is only the offline fallback
+  if (event.request.destination === 'manifest' || new URL(event.request.url).pathname === '/manifest.json') {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response && response.ok) {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put('/manifest.json', responseToCache));
+          }
+          return response;
+        })
+        .catch(() => caches.match('/manifest.json'))
     );
     return;
   }
