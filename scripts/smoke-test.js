@@ -73,6 +73,11 @@ jsonFiles.filter(file => fs.existsSync(file)).forEach(file => {
     const name = path.relative(root, file);
     try {
         const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (name === path.join('s3-static-website', 'manifest.json')) {
+            check(Array.isArray(data.icons) && data.icons.length > 0, `${name}: no icons`);
+            (data.icons || []).forEach(icon => check(fs.existsSync(path.join(site, icon.src)), `${name}: missing icon ${icon.src}`));
+            check((data.icons || []).some(icon => icon.purpose === 'maskable'), `${name}: no maskable icon`);
+        }
         if (name.startsWith('samples')) {
             check(data.app === 'food-recommender', `${name}: app is not food-recommender`);
             check(Array.isArray(data.foodList) && data.foodList.length > 0, `${name}: empty foodList`);

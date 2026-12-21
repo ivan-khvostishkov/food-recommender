@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  
+  <g transform="translate(256 266) scale(1.08) translate(-256 -266)">
+  <defs>
+    <radialGradient id="skin" cx="38%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#f0544f"/>
+      <stop offset="0.55" stop-color="#c81d3a"/>
+      <stop offset="1" stop-color="#7d0f26"/>
+    </radialGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3162f"/>
+      <stop offset="1" stop-color="#8e1027"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc36b"/>
+      <stop offset="1" stop-color="#3f8f3a"/>
+    </linearGradient>
+  </defs>
+  <!-- leaf -->
+  <path d="M268 132 C300 84 356 72 392 86 C372 128 318 150 268 132 Z" fill="url(#leaf)"/>
+  <path d="M270 131 C310 112 344 100 386 89" stroke="#2f6e2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- crown (calyx) -->
+  <path d="M212 168 L200 104 L232 132 L256 92 L280 132 L312 104 L300 168 Z" fill="url(#crown)" stroke="#6d0b20" stroke-width="6" stroke-linejoin="round"/>
+  <!-- body -->
+  <path d="M256 156 C356 150 424 216 424 300 C424 384 352 440 256 440 C160 440 88 384 88 300 C88 216 156 150 256 156 Z" fill="url(#skin)"/>
+  <!-- highlight -->
+  <ellipse cx="190" cy="250" rx="46" ry="30" transform="rotate(-35 190 250)" fill="#ffffff" opacity="0.28"/>
+  <ellipse cx="160" cy="300" rx="12" ry="8" transform="rotate(-35 160 300)" fill="#ffffff" opacity="0.22"/>
+  <!-- seeds peeking through -->
+  <g fill="#ff8a8f" opacity="0.9">
+    <ellipse cx="300" cy="330" rx="16" ry="20" transform="rotate(20 300 330)"/>
+    <ellipse cx="338" cy="300" rx="14" ry="18" transform="rotate(35 338 300)"/>
+    <ellipse cx="326" cy="372" rx="14" ry="18" transform="rotate(10 326 372)"/>
+    <ellipse cx="268" cy="372" rx="13" ry="17" transform="rotate(-10 268 372)"/>
+  </g>
+  <g fill="#ffffff" opacity="0.7">
+    <circle cx="294" cy="322" r="4"/><circle cx="333" cy="292" r="3.5"/><circle cx="321" cy="364" r="3.5"/><circle cx="263" cy="364" r="3.5"/>
+  </g></g>
+</svg>
