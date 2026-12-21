@@ -20,9 +20,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -44,7 +44,7 @@ jobs:
           echo "Food Recommender v$version"
 
       - name: Upload bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: food-recommender-dist-v${{ steps.version.outputs.version }}
           path: s3-static-website/
@@ -84,7 +84,7 @@ jobs:
           fi
 
       - name: Download bundle
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: food-recommender-dist-v${{ needs.dist.outputs.version }}
           path: dist
