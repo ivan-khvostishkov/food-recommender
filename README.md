@@ -6,13 +6,21 @@
 
 ## Screenshots
 
+Taken by `scripts/screenshots.js` in the Deploy workflow, which commits them here after each build.
+
+<!-- screenshots:start -->
 <table>
   <tr>
-    <td><img src="screenshots/main-swipe-interface.jpg" width="250" alt="Main Swipe Interface"><br><em>Main Swipe Interface</em></td>
-    <td><img src="screenshots/search-and-database.jpg" width="250" alt="Search and Database"><br><em>Search and Database</em></td>
-    <td><img src="screenshots/shopping-list.jpg" width="250" alt="Shopping List"><br><em>Shopping List</em></td>
+    <td><img src="screenshots/main-swipe-interface.png" width="250" alt="Main Swipe Interface"><br><em>Main Swipe Interface</em></td>
+    <td><img src="screenshots/search-and-database.png" width="250" alt="Search and Database"><br><em>Search and Database</em></td>
+    <td><img src="screenshots/shopping-list.png" width="250" alt="Shopping List"><br><em>Shopping List</em></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/cleaning-list.png" width="250" alt="Spotless Shift (/?cleaning)"><br><em>Spotless Shift (/?cleaning)</em></td>
+    <td><img src="screenshots/cooking-list.png" width="250" alt="Mise en Place (/?cooking)"><br><em>Mise en Place (/?cooking)</em></td>
   </tr>
 </table>
+<!-- screenshots:end -->
 
 ## Features
 

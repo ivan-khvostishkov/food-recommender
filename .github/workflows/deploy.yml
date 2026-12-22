@@ -50,6 +50,51 @@ jobs:
           path: s3-static-website/
           if-no-files-found: error
 
+  screenshots:
+    name: Update README screenshots
+    needs: dist
+    runs-on: ubuntu-latest
+    # Commits the new screenshots and README table to the branch it ran on.
+    permissions:
+      contents: write
+    # One screenshot commit at a time.
+    concurrency:
+      group: screenshots-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Playwright and Font Awesome
+        run: |
+          set -euo pipefail
+          # Not saved to the repository: the site itself has no npm dependencies.
+          # Font Awesome is the version index.html loads from its CDN.
+          npm install --no-save --no-package-lock playwright@1 @fortawesome/fontawesome-free@6.0.0
+          npx playwright install --with-deps chromium
+
+      - name: Take screenshots
+        run: node scripts/screenshots.js
+
+      - name: Commit screenshots
+        run: |
+          set -euo pipefail
+          git add screenshots README.md
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update README screenshots for v${{ needs.dist.outputs.version }}"
+          # The branch may have moved on while the screenshots were taken.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "Screenshots updated for v${{ needs.dist.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Deploy to AWS Amplify
     needs: dist
